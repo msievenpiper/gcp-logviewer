@@ -405,6 +405,21 @@ npm install --legacy-peer-deps
 npm run build
 ```
 
+**Q: Global command `logviewer` shows "Cannot find module" error?**
+```bash
+# The wrapper script needs to be regenerated
+# Option 1: Reinstall
+./uninstall.sh
+./install.sh
+
+# Option 2: Fix the wrapper manually
+rm -f logviewer-wrapper.sh
+./install.sh  # This will recreate the wrapper
+
+# The issue is usually that the symlink resolution was broken
+# The new install.sh script fixes this automatically
+```
+
 ### Runtime Issues
 
 **Q: Search/filter dialog not auto-focusing?**

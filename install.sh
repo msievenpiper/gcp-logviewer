@@ -18,12 +18,21 @@ fi
 
 # Create wrapper script
 WRAPPER_SCRIPT="$SCRIPT_DIR/logviewer-wrapper.sh"
-cat > "$WRAPPER_SCRIPT" << 'EOF'
+cat > "$WRAPPER_SCRIPT" << EOF
 #!/bin/bash
 # JSON Log Viewer wrapper script
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-node "$SCRIPT_DIR/dist/index.js" "$@"
+# Resolve symlinks to find the actual script location
+SOURCE="\${BASH_SOURCE[0]}"
+while [ -h "\$SOURCE" ]; do
+  DIR="\$(cd -P "\$(dirname "\$SOURCE")" && pwd)"
+  SOURCE="\$(readlink "\$SOURCE")"
+  [[ \$SOURCE != /* ]] && SOURCE="\$DIR/\$SOURCE"
+done
+SCRIPT_DIR="\$(cd -P "\$(dirname "\$SOURCE")" && pwd)"
+
+# Use absolute path to node and index.js
+node "\$SCRIPT_DIR/dist/index.js" "\$@"
 EOF
 
 chmod +x "$WRAPPER_SCRIPT"
