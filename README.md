@@ -1,20 +1,57 @@
 # JSON Log Viewer
 
-A TUI (Terminal User Interface) application for viewing and analyzing JSON logs from GCP Kubernetes clusters.
+A powerful TUI (Terminal User Interface) application for viewing and analyzing JSON logs from GCP Kubernetes clusters.
 
-Built with TypeScript, React, and Blessed.
+Built with TypeScript, React, and Blessed for a modern, interactive terminal experience.
 
-## Features
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)
+![React](https://img.shields.io/badge/React-18.2-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-- Parse and display JSON logs in a readable format
-- Stack trace formatting with syntax highlighting
-- Filter by severity, pod name, namespace, and timestamp
-- Search and highlight within log details
-- View Kubernetes metadata (pod, namespace, cluster, container)
-- Extract and highlight file paths
-- Interactive navigation with keyboard shortcuts
-- Visual scrollbar and position indicator
-- Mouse and keyboard navigation support
+## 📚 Table of Contents
+- [Features](#-features)
+- [Installation](#installation)
+- [Quick Start](#-quick-start)
+- [Feature Showcase](#-feature-showcase)
+- [Global Installation](#global-installation)
+- [Key Bindings](#key-bindings)
+- [Usage Examples](#-demo--usage-patterns)
+- [Advanced Features](#-advanced-features)
+- [Project Structure](#-project-structure)
+- [Development](#-development)
+- [Contributing](#-contributing)
+
+## ✨ Features
+
+### Core Functionality
+- 📊 **Parse Multiple Formats** - Single JSON objects, JSON arrays, and NDJSON (newline-delimited)
+- 🎨 **Syntax Highlighting** - Color-coded severity levels and stack traces
+- 🔍 **Advanced Search** - Real-time highlighting of search terms with yellow background
+- 🎯 **Smart Filtering** - Filter by severity, pod, namespace, message content, or file paths
+- 📍 **Position Tracking** - Always know where you are with `[current/total]` indicator
+
+### Kubernetes Integration
+- ☸️ **Full K8s Metadata** - View cluster, namespace, pod, container, location, and project info
+- 🏷️ **Label Support** - Parse and display all Kubernetes labels
+- 📦 **Resource Context** - Complete resource information at a glance
+
+### Stack Trace Analysis
+- 🐛 **PHP Stack Trace Parsing** - Extracts all frames from PHP exception traces
+- 📂 **File References** - Clickable-style file paths with line numbers
+- 🔗 **Function Calls** - Full function signatures with parameters
+- ⚡ **Internal Functions** - Clearly marked internal function calls
+
+### Navigation & UX
+- ⌨️ **Vim-Style Keys** - `j/k`, `g/G` for power users
+- 🖱️ **Mouse Support** - Scroll with mouse wheel, click to select text
+- 📋 **Copy to Clipboard** - Press `y` or `c` to copy entire log
+- ✂️ **Text Selection** - Select and copy text with mouse (terminal-dependent)
+- 🎯 **Smart Scrolling** - Auto-scroll to keep selected items visible
+- 📊 **Visual Scrollbar** - See your position in long logs
+- 🎨 **Focus Indicators** - Blue backgrounds show active input fields
+- ⚡ **Auto-focus** - Input dialogs automatically ready to type
+- ✅ **Copy Confirmation** - Visual feedback when text is copied
 
 ## Installation
 
@@ -56,7 +93,22 @@ cat logs.json | node dist/index.js
 
 Supports both single JSON objects and newline-delimited JSON (NDJSON) format.
 
-## Quick Start
+## 🆚 Why This Tool?
+
+| Feature | JSON Log Viewer | jq | jless | lnav |
+|---------|----------------|-----|-------|------|
+| JSON Parsing | ✅ Multiple formats | ✅ | ✅ | ⚠️ Limited |
+| Interactive UI | ✅ Full TUI | ❌ CLI only | ✅ | ✅ |
+| Search Highlighting | ✅ Yellow highlight | ❌ | ✅ | ✅ |
+| Stack Trace Parsing | ✅ PHP/Auto | ❌ | ❌ | ⚠️ Basic |
+| K8s Metadata | ✅ Native | ❌ | ❌ | ❌ |
+| Vim Navigation | ✅ j/k/g/G | ❌ | ⚠️ Basic | ✅ |
+| Filter & Search | ✅ Both | ✅ Filter | ✅ Search | ✅ Both |
+| Mouse Support | ✅ Full | ❌ | ✅ | ✅ |
+| Color Coding | ✅ Severity + syntax | ❌ | ⚠️ Basic | ✅ |
+| No Dependencies | ⚠️ Node.js | ✅ | ⚠️ Rust | ✅ C |
+
+## 🎯 Quick Start
 
 ```bash
 # Install dependencies
@@ -70,6 +122,51 @@ node dist/index.js sample-log.json
 
 # Or use the convenience script
 ./run-js.sh sample-log.json
+```
+
+## 🎥 Feature Showcase
+
+### Interactive Log List
+```
+┌─ Logs ────────────────────────────────────────────────────────────┐
+│ Time               Severity   Pod                Namespace  Message│
+│ 01/19/2026, 13:25  WARNING    www-total-7bc8f... staging    this...│
+│ [1/1] Showing 1 entries                                            │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+### Detailed Log View with Highlighting
+When you press `Enter` on a log, see:
+- ✨ Color-coded severity and timestamp
+- 📦 Complete Kubernetes metadata
+- 🐛 Formatted stack traces with file paths
+- 🔍 Search highlights (press `/` to search)
+- 📊 Full exception messages and context
+
+### Search in Action
+```
+Press '/' → Type "Controller" → Press Enter
+Result: All "Controller" occurrences highlighted in yellow
+```
+
+### Smart Filtering
+```
+Press 'f' → Type "ERROR" → Press Enter
+Result: Only ERROR severity logs shown
+Status: [3/42] Showing 3/42 entries (filter: 'ERROR')
+```
+
+### Copy to Clipboard
+```
+Open detail view → Press 'y' or 'c'
+Result: ✓ Copied to clipboard!
+# Entire log (metadata + stack trace + message) now in clipboard
+```
+
+Or select text with mouse:
+```
+Click and drag in detail view → Use terminal copy shortcut
+Result: Selected text copied to clipboard
 ```
 
 ## Global Installation
@@ -121,11 +218,14 @@ npm run uninstall:global
 - `↑/↓` or `j/k` - Scroll through details
 - `PageUp/PageDown` - Scroll by page
 - `/` or `s` - Open search dialog
+- `y` or `c` - Copy entire log to clipboard (yank/copy)
 - `n` - Jump to next search match (when search is active)
 - `N` - Jump to previous search match (when search is active)
 - `Escape` or `q` - Return to list view (clears search)
 - **Mouse scroll** - Scroll through log details
+- **Mouse selection** - Click and drag to select text (terminal must support it)
 - **Search Highlighting** - All matches are highlighted in yellow with black background
+- **Copy Support** - Press `y` or `c` to copy entire log, or use terminal's text selection
 
 ### Filter Dialog
 - Type to enter filter text
@@ -149,18 +249,243 @@ In detail view (press `/` or `s`):
 - `Object` - Highlight function parameters
 - Search is case-insensitive and highlights all matches in yellow
 
-## Project Structure
+## 📁 Project Structure
 
 ```
-src/
-├── components/
-│   ├── App.tsx           # Main application component
-│   ├── LogList.tsx       # Log list view
-│   ├── LogDetail.tsx     # Detailed log view
-│   └── FilterPrompt.tsx  # Filter dialog
-├── utils/
-│   └── logParser.ts      # Log parsing logic
-├── types/
-│   └── react-blessed.d.ts # Type definitions
-└── index.tsx             # Entry point
+json-logviewer/
+├── src/
+│   ├── components/
+│   │   ├── App.tsx            # Main application with state management
+│   │   ├── LogList.tsx        # Interactive log table with vim navigation
+│   │   ├── LogDetail.tsx      # Detailed view with search highlighting
+│   │   ├── FilterPrompt.tsx   # Filter dialog with auto-focus
+│   │   └── SearchPrompt.tsx   # Search dialog with auto-focus
+│   ├── utils/
+│   │   └── logParser.ts       # Comprehensive JSON log parser
+│   ├── types/
+│   │   └── react-blessed.d.ts # TypeScript definitions for Blessed
+│   └── index.tsx              # CLI entry point and screen setup
+├── dist/                      # Compiled JavaScript output
+├── install.sh                 # Global installation script
+├── uninstall.sh              # Global uninstallation script
+├── run-js.sh                 # Quick run convenience script
+├── sample-log.json           # Example GCP K8s log for testing
+├── package.json              # Dependencies and scripts
+└── tsconfig.json             # TypeScript configuration
 ```
+
+## 🎬 Demo & Usage Patterns
+
+### Basic Usage
+```bash
+# Quick start with sample data
+./run-js.sh sample-log.json
+
+# Or after building
+node dist/index.js sample-log.json
+
+# Pipe from kubectl or gcloud
+kubectl logs pod-name | logviewer
+gcloud logging read "resource.type=k8s_container" --format=json | logviewer
+```
+
+### Common Workflows
+
+**1. Analyzing Production Errors**
+```bash
+# Filter K8s logs and view in logviewer
+kubectl logs deployment/my-app --tail=1000 | \
+  jq -c 'select(.severity=="ERROR")' | \
+  logviewer
+```
+
+**2. Searching Stack Traces**
+- Open log details with `Enter`
+- Press `/` to search for "ControllerName"
+- All matches highlighted in yellow
+- Scroll through stack frames with `j/k`
+
+**3. Filtering by Pod**
+- Press `f` in list view
+- Type pod name (e.g., "www-total")
+- Press `Enter` to filter
+- Press `c` to clear filter
+
+## 🚀 Advanced Features
+
+### Search Highlighting
+When you press `/` or `s` in detail view, the search term is highlighted throughout:
+- ✅ Stack trace frames
+- ✅ File paths and line numbers
+- ✅ Exception messages
+- ✅ Kubernetes metadata
+- ✅ Context variables
+- ✅ Full log message
+
+All matches appear with **yellow text on black background** for easy spotting.
+
+### Copy to Clipboard
+Two ways to copy log content:
+
+**1. Quick Copy (Entire Log)**
+- Press `y` (yank, vim-style) or `c` (copy) in detail view
+- Entire log content copied to clipboard in plain text
+- Includes: metadata, stack trace, context, and full message
+- ✅ Confirmation message shows: "✓ Copied to clipboard!"
+
+**2. Mouse Selection (Partial Copy)**
+- Click and drag to select specific text
+- Use terminal's copy shortcut (Cmd+C on Mac, Ctrl+Shift+C on Linux)
+- Works in terminals that support mouse text selection (iTerm2, modern GNOME Terminal, etc.)
+
+**Copy Format:**
+```
+WARNING | 01/19/2026, 13:25:23
+
+Kubernetes Info
+  Cluster: qa-private-cluster
+  Namespace: staging
+  Pod: www-total-7bc8ffc6dc-twf5l
+  ...
+
+Exception
+  this is a test
+
+Stack Trace (28 frames)
+#0 [internal function]:0
+    ProtectedNet\WWWTotal\...
+...
+```
+
+### Position Indicator
+The status bar always shows your position:
+```
+[1/42] Showing 42 entries
+[15/42] Showing 5/42 entries (filter: 'ERROR')
+```
+
+### Smart Navigation
+- Jump to top: `g` or `Home`
+- Jump to bottom: `G` or `End`
+- Page up/down: `PageUp`/`PageDown` (10 entries at a time)
+- Single step: `↑/↓` or `j/k`
+
+## 🔧 Development
+
+### Building
+```bash
+npm run build       # Compile TypeScript
+npm run watch       # Watch mode for development
+```
+
+### Testing
+```bash
+# Test with sample log
+npm run dev sample-log.json
+
+# Test with custom log
+npm run dev /path/to/your/log.json
+```
+
+## ❓ FAQ & Troubleshooting
+
+### Installation Issues
+
+**Q: Getting "externally-managed-environment" error?**
+```bash
+# Use --legacy-peer-deps flag
+npm install --legacy-peer-deps
+```
+
+**Q: TypeScript compilation errors?**
+```bash
+# Clean and rebuild
+rm -rf dist node_modules
+npm install --legacy-peer-deps
+npm run build
+```
+
+### Runtime Issues
+
+**Q: Search/filter dialog not auto-focusing?**
+- Click on the textbox to focus
+- This is a known issue with some terminal emulators
+- Try updating to the latest version
+
+**Q: Colors not showing correctly?**
+- Ensure your terminal supports 256 colors
+- Try: `echo $TERM` (should be `xterm-256color` or similar)
+- Set with: `export TERM=xterm-256color`
+
+**Q: Log file not parsing?**
+```bash
+# Verify JSON format
+cat your-log.json | jq . > /dev/null
+
+# If valid, check format (single object, array, or NDJSON)
+head -5 your-log.json
+```
+
+**Q: Mouse scroll not working?**
+- Ensure your terminal supports mouse events
+- Works in: iTerm2, modern Terminal.app, gnome-terminal
+- May not work in: tmux (without mouse mode), screen
+
+### Performance
+
+**Q: Slow with large files?**
+- Files >10MB may be slow to parse
+- Consider filtering before viewing:
+  ```bash
+  cat huge.json | jq 'select(.severity=="ERROR")' | logviewer
+  ```
+
+**Q: Memory issues?**
+- Use NDJSON format for streaming
+- Filter logs before piping to viewer
+- Process logs in chunks
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+### Development Setup
+```bash
+git clone <repository>
+cd json-logviewer
+npm install --legacy-peer-deps
+npm run watch  # Start watch mode
+```
+
+### Running Tests
+```bash
+# Test with sample data
+npm run dev sample-log.json
+
+# Test different formats
+npm run dev test-data/single.json
+npm run dev test-data/array.json
+npm run dev test-data/ndjson.json
+```
+
+## 📄 License
+
+MIT License - see LICENSE file for details
+
+## 🙏 Acknowledgments
+
+Built with:
+- [Blessed](https://github.com/chjj/blessed) - Terminal UI framework
+- [React-Blessed](https://github.com/Yomguithereal/react-blessed) - React renderer for Blessed
+- [TypeScript](https://www.typescriptlang.org/) - Type-safe JavaScript
+
+Special thanks to:
+- GCP Kubernetes for inspiring the log format
+- The open-source community for amazing tools
+
+---
+
+**💡 Pro Tip:** Check out [CLAUDE.md](CLAUDE.md) for detailed architecture documentation and implementation notes!
+
+**🐛 Found a bug?** [Open an issue](../../issues)
+**💬 Have a question?** [Start a discussion](../../discussions)

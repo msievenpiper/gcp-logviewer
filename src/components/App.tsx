@@ -183,9 +183,29 @@ export const App: React.FC<AppProps> = ({ logContent, screen }) => {
     }
   }, [selectedIndex, viewMode, filteredEntries, allEntries, currentFilter]);
 
+  const handleCopy = async (text: string) => {
+    try {
+      const clipboardy = await import('clipboardy');
+      await clipboardy.default.write(text);
+      setStatusMessage('✓ Copied to clipboard!');
+      setTimeout(() => {
+        if (filteredEntries.length > 0) {
+          setStatusMessage(updateStatusWithPosition());
+        }
+      }, 2000);
+    } catch (error) {
+      setStatusMessage('✗ Copy failed - please select text manually');
+      setTimeout(() => {
+        if (filteredEntries.length > 0) {
+          setStatusMessage(updateStatusWithPosition());
+        }
+      }, 3000);
+    }
+  };
+
   const getHeaderContent = () => {
     if (viewMode === 'detail') {
-      return " Detail View - /: Search | n/N: Next/Prev | Esc/q: Back | ↑/↓/j/k: Scroll ";
+      return " Detail View - /: Search | y/c: Copy | Esc/q: Back | ↑/↓/j/k: Scroll | Mouse: Select text ";
     }
     return " JSON Log Viewer - ↑/↓/j/k: Navigate | Enter: Details | f: Filter | c: Clear | r: Refresh | q: Quit ";
   };
@@ -214,6 +234,7 @@ export const App: React.FC<AppProps> = ({ logContent, screen }) => {
             onClose={handleCloseDetail}
             searchTerm={searchTerm}
             onSearch={handleSearch}
+            onCopy={handleCopy}
           />
         )}
       </box>

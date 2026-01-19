@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { LogEntry } from '../utils/logParser.js';
 
 interface LogDetailProps {
@@ -6,10 +6,95 @@ interface LogDetailProps {
   onClose: () => void;
   searchTerm: string;
   onSearch: (term: string) => void;
+  onCopy?: (text: string) => void;
 }
 
-export const LogDetail: React.FC<LogDetailProps> = ({ entry, onClose, searchTerm, onSearch }) => {
+export const LogDetail: React.FC<LogDetailProps> = ({ entry, onClose, searchTerm, onSearch, onCopy }) => {
+  const boxRef = useRef<any>(null);
+  const [copyStatus, setCopyStatus] = useState<string>('');
+
   if (!entry) return null;
+
+  // Generate plain text version for copying
+  const getPlainTextContent = (): string => {
+    let text = `${entry.severity} | ${entry.getDisplayTime()}\n\n`;
+
+    text += `Kubernetes Info\n`;
+    text += `  Cluster: ${entry.clusterName}\n`;
+    text += `  Namespace: ${entry.namespace}\n`;
+    text += `  Pod: ${entry.podName}\n`;
+    text += `  Container: ${entry.containerName}\n`;
+    text += `  Location: ${entry.location}\n`;
+    text += `  Project: ${entry.projectId}\n\n`;
+
+    if (entry.exceptionMessage) {
+      text += `Exception\n  ${entry.exceptionMessage}\n\n`;
+    }
+
+    if (entry.fileLocation) {
+      text += `File Location\n  ${entry.fileLocation}\n\n`;
+    }
+
+    if (entry.stackTrace.length > 0) {
+      text += `Stack Trace (${entry.stackTrace.length} frames)\n`;
+      entry.stackTrace.forEach(frame => {
+        text += `#${frame.number} ${frame.file}:${frame.line}\n    ${frame.code}\n\n`;
+      });
+    }
+
+    if (Object.keys(entry.context).length > 0) {
+      text += `Context\n`;
+      Object.entries(entry.context).forEach(([key, value]) => {
+        text += `  ${key}: ${value}\n`;
+      });
+      text += '\n';
+    }
+
+    text += `Full Message\n${entry.message}\n`;
+
+    return text;
+  };
+
+  const handleCopyToClipboard = async () => {
+    try {
+      const plainText = getPlainTextContent();
+
+      // Try to use clipboard API
+      if (onCopy) {
+        onCopy(plainText);
+        setCopyStatus('Copied to clipboard!');
+      } else {
+        // Fallback: copy to clipboard using clipboardy
+        const clipboardy = await import('clipboardy');
+        await clipboardy.default.write(plainText);
+        setCopyStatus('Copied to clipboard!');
+      }
+
+      // Clear status after 2 seconds
+      setTimeout(() => setCopyStatus(''), 2000);
+    } catch (error) {
+      setCopyStatus('Copy failed - text available for selection');
+      setTimeout(() => setCopyStatus(''), 3000);
+    }
+  };
+
+  // Handle keyboard shortcuts for copying
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+
+    const handleKey = (ch: string, key: any) => {
+      if (ch === 'y' || ch === 'c') {
+        // 'y' for yank (vim), 'c' for copy
+        handleCopyToClipboard();
+      }
+    };
+
+    box.on('keypress', handleKey);
+    return () => {
+      box.off('keypress', handleKey);
+    };
+  }, [entry, searchTerm]);
 
   const highlightText = (text: string): string => {
     if (!searchTerm || searchTerm.length === 0) return text;
@@ -56,10 +141,14 @@ ${Object.keys(entry.context).length > 0 ? `{bold}{green-fg}Context{/green-fg}{/b
 {bold}{white-fg}Full Message{/white-fg}{/bold}
 ${highlightText(entry.message)}
 ${searchTerm ? `\n\n{inverse} Search: ${searchTerm} {/inverse}` : ''}
+${copyStatus ? `\n\n{green-bg}{black-fg} ${copyStatus} {/black-fg}{/green-bg}` : ''}
+
+{dim}Press 'y' or 'c' to copy entire log to clipboard{/dim}
 `;
 
   return (
     <box
+      ref={boxRef}
       label={` Log Details - ${entry.insertId} ${searchTerm ? `(searching: ${searchTerm})` : ''} `}
       border={{ type: 'line' }}
       style={{
@@ -76,6 +165,8 @@ ${searchTerm ? `\n\n{inverse} Search: ${searchTerm} {/inverse}` : ''}
       focusable={true}
       focused={true}
       input={true}
+      clickable={true}
+      draggable={false}
       scrollbar={{
         ch: '█',
         track: {
