@@ -1,0 +1,38 @@
+{
+  "name": "json-logviewer",
+  "version": "1.0.0",
+  "description": "TUI application for viewing and analyzing JSON logs from GCP Kubernetes clusters",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "logviewer": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js",
+    "watch": "tsc --watch",
+    "install:global": "npm run build && npm link",
+    "uninstall:global": "npm unlink -g"
+  },
+  "keywords": [
+    "tui",
+    "log-viewer",
+    "kubernetes",
+    "gcp",
+    "blessed"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "blessed": "^0.1.81",
+    "react": "^18.2.0",
+    "react-blessed": "^0.7.2"
+  },
+  "devDependencies": {
+    "@types/blessed": "^0.1.25",
+    "@types/node": "^20.11.5",
+    "@types/react": "^18.2.48",
+    "typescript": "^5.3.3"
+  }
+}
