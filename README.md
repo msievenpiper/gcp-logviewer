@@ -26,6 +26,7 @@ Built with TypeScript, React, and Blessed for a modern, interactive terminal exp
 
 ### Core Functionality
 - 📊 **Parse Multiple Formats** - Single JSON objects, JSON arrays, and NDJSON (newline-delimited)
+- 🌐 **GCP URL Support** - Fetch logs directly from Cloud Logging Console URLs
 - 🎨 **Syntax Highlighting** - Color-coded severity levels and stack traces
 - 🔍 **Advanced Search** - Real-time highlighting of search terms with yellow background
 - 🎯 **Smart Filtering** - Filter by severity, pod, namespace, message content, or file paths
@@ -75,23 +76,66 @@ bun run build
 
 ## Usage
 
-After building, run the viewer with a JSON log file:
+### Local Files
+
+Run the viewer with a JSON log file:
 
 ```bash
 npm start sample-log.json
 # or
 node dist/index.js sample-log.json
+# or (if globally installed)
+logviewer sample-log.json
 ```
 
-Or pipe JSON logs directly:
+### Piped Input
+
+Pipe JSON logs directly:
 
 ```bash
-cat logs.json | npm start
-# or
-cat logs.json | node dist/index.js
+cat logs.json | logviewer
+kubectl logs pod-name | logviewer
+gcloud logging read "severity>=ERROR" --format=json | logviewer
 ```
 
 Supports both single JSON objects and newline-delimited JSON (NDJSON) format.
+
+### 🆕 GCP Cloud Logging URLs
+
+**Fetch logs directly from GCP Console URLs!**
+
+```bash
+# Authenticate with GCP (one-time setup)
+gcloud auth application-default login
+
+# Copy a GCP Console Logs URL and pass it directly
+logviewer "https://console.cloud.google.com/logs/query?project=my-project&query=..."
+```
+
+**How it works:**
+1. Open GCP Cloud Logging Console
+2. Set up your filters, time range, and query
+3. Copy the browser URL
+4. Pass it to logviewer - it will:
+   - Parse the project, query, and time range
+   - Fetch logs using the Cloud Logging API
+   - Display them in the TUI viewer
+
+**Example:**
+```bash
+logviewer "https://console.cloud.google.com/logs/query;\
+cursorTimestamp=2026-01-19T20:46:45.631Z;\
+duration=PT3H;\
+query=labels.\"k8s-pod/app\"=\"prod-www-total\";\
+project=my-project"
+```
+
+**Features:**
+- ✅ Automatically extracts project, query, and time range
+- ✅ Supports complex log filters
+- ✅ Fetches up to 100 most recent entries
+- ✅ Works with any GCP project you have access to
+- ✅ No manual JSON export needed!
 
 ## 🆚 Why This Tool?
 
@@ -117,11 +161,14 @@ npm install --legacy-peer-deps
 # Build the project
 npm run build
 
-# Run with sample log
+# Run with sample log file
 node dist/index.js sample-log.json
 
 # Or use the convenience script
 ./run-js.sh sample-log.json
+
+# NEW: Fetch logs directly from GCP Console URLs
+logviewer "https://console.cloud.google.com/logs/query?project=my-project&query=..."
 ```
 
 ## 🎥 Feature Showcase
@@ -459,6 +506,42 @@ head -5 your-log.json
 - Use NDJSON format for streaming
 - Filter logs before piping to viewer
 - Process logs in chunks
+
+### GCP URL Issues
+
+**Q: Getting "Authentication failed" error with GCP URLs?**
+```bash
+# Authenticate with GCP
+gcloud auth application-default login
+
+# Or set credentials manually
+export GOOGLE_APPLICATION_CREDENTIALS="/path/to/service-account-key.json"
+```
+
+**Q: GCP URL not fetching logs?**
+```bash
+# Check if URL is correctly formatted
+# URL should start with: https://console.cloud.google.com/logs/query
+
+# Ensure you have permissions to view logs in the project
+gcloud projects get-iam-policy PROJECT_ID
+
+# Check if the query is valid
+# Try running the same query in the GCP Console first
+```
+
+**Q: Only getting 100 logs from GCP URL?**
+- The viewer limits to 100 entries by default for performance
+- To get more logs:
+  1. Use gcloud CLI to export logs to a file
+  2. Open the file in logviewer
+```bash
+gcloud logging read "your-query" \
+  --project=your-project \
+  --format=json \
+  --limit=1000 > logs.json
+logviewer logs.json
+```
 
 ## 🤝 Contributing
 

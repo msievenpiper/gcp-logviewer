@@ -141,7 +141,6 @@ export const App: React.FC<AppProps> = ({ logContent, screen }) => {
     setCurrentFilter(filter);
     applyFilter(allEntries, filter);
     setShowFilter(false);
-    setSelectedIndex(0);
   };
 
   const handleFilterCancel = () => {

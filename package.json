@@ -25,6 +25,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "@google-cloud/logging": "^11.2.1",
     "blessed": "^0.1.81",
     "clipboardy": "^5.0.2",
     "react": "^18.2.0",

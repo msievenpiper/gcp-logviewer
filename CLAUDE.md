@@ -88,9 +88,14 @@ State Updates → Re-render
 
 ## ✨ Features Deep Dive
 
-### 1. Multi-Format JSON Parsing
+### 1. Multi-Format Input Support
 
-**Supported Formats:**
+**Supported Input Types:**
+- ✅ Local JSON files (single object, array, or NDJSON)
+- ✅ Piped input from stdin
+- ✅ GCP Cloud Logging Console URLs (NEW!)
+
+**Supported JSON Formats:**
 - ✅ Single JSON object
 - ✅ JSON array `[{...}, {...}]`
 - ✅ NDJSON (newline-delimited) - one JSON object per line
@@ -126,7 +131,66 @@ NDJSON:
 {"severity": "WARNING", ...}
 ```
 
-### 2. Stack Trace Parsing
+### 2. GCP Cloud Logging URL Support
+
+**NEW FEATURE: Direct URL Integration**
+
+Users can now copy a GCP Console Logs URL and pass it directly to the viewer:
+
+```bash
+logviewer "https://console.cloud.google.com/logs/query?project=my-project&query=..."
+```
+
+**Implementation:**
+
+1. **URL Detection:**
+```typescript
+static isGCPLogsURL(input: string): boolean {
+  const url = new URL(input);
+  return url.hostname === 'console.cloud.google.com' &&
+         url.pathname.includes('/logs/query');
+}
+```
+
+2. **URL Parsing:**
+- Extracts `project` from query params
+- Decodes `query` parameter (URL-encoded filter)
+- Parses `cursorTimestamp` for time range
+- Parses `duration` (e.g., PT3H = 3 hours)
+
+3. **API Integration:**
+```typescript
+const logging = new Logging({ projectId: queryInfo.project });
+const [entries] = await logging.getEntries({
+  filter: queryInfo.query,
+  pageSize: 100,
+  orderBy: 'timestamp desc'
+});
+```
+
+4. **Format Conversion:**
+- Converts GCP Log Entry format to our LogEntry format
+- Preserves all metadata (severity, resource, labels)
+- Returns as NDJSON for efficient parsing
+
+**Authentication:**
+- Uses Application Default Credentials (ADC)
+- Requires: `gcloud auth application-default login`
+- Or: `GOOGLE_APPLICATION_CREDENTIALS` environment variable
+
+**Features:**
+- ✅ Automatic time range extraction from URL
+- ✅ Complex filter support
+- ✅ Project detection
+- ✅ Error handling with helpful messages
+- ✅ Progress indicators during fetch
+
+**Limitations:**
+- Maximum 100 entries per fetch (configurable)
+- Requires gcloud authentication
+- Network dependency (vs. local files)
+
+### 3. Stack Trace Parsing
 
 **PHP Stack Trace Support:**
 
