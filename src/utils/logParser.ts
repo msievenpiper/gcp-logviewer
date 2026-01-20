@@ -301,22 +301,6 @@ export class LogParser {
     return this.entries;
   }
 
-  filterBySeverity(severity: string): LogEntry[] {
-    return this.entries.filter(e => e.severity === severity);
-  }
-
-  filterByPod(podName: string): LogEntry[] {
-    return this.entries.filter(e =>
-      e.podName.toLowerCase().includes(podName.toLowerCase())
-    );
-  }
-
-  filterByNamespace(namespace: string): LogEntry[] {
-    return this.entries.filter(e =>
-      e.namespace.toLowerCase().includes(namespace.toLowerCase())
-    );
-  }
-
   search(query: string): LogEntry[] {
     return this.entries.filter(e => e.matchesFilter(query));
   }
