@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { LogEntry } from '../utils/logParser.js';
 
 interface LogListProps {
@@ -8,8 +8,41 @@ interface LogListProps {
 }
 
 export const LogList: React.FC<LogListProps> = ({ entries, selectedIndex, onSelect }) => {
+  const boxRef = useRef<any>(null);
+
+  // Add scroll bounds checking
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+
+    const handleScroll = () => {
+      const scrollTop = box.getScrollPerc();
+      const scrollHeight = box.getScrollHeight();
+      const height = box.height;
+
+      // Prevent scrolling beyond top
+      if (box.childBase < 0) {
+        box.childBase = 0;
+        box.screen.render();
+      }
+
+      // Prevent scrolling beyond bottom
+      const maxScroll = Math.max(0, scrollHeight - height);
+      if (box.childBase > maxScroll) {
+        box.childBase = maxScroll;
+        box.screen.render();
+      }
+    };
+
+    box.on('scroll', handleScroll);
+    return () => {
+      box.off('scroll', handleScroll);
+    };
+  }, []);
+
   return (
     <box
+      ref={boxRef}
       label=" Logs "
       border={{ type: 'line' }}
       style={{

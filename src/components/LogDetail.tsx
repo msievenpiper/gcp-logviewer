@@ -96,6 +96,35 @@ export const LogDetail: React.FC<LogDetailProps> = ({ entry, onClose, searchTerm
     };
   }, [entry, searchTerm]);
 
+  // Add scroll bounds checking
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+
+    const handleScroll = () => {
+      const scrollHeight = box.getScrollHeight();
+      const height = box.height;
+
+      // Prevent scrolling beyond top
+      if (box.childBase < 0) {
+        box.childBase = 0;
+        box.screen.render();
+      }
+
+      // Prevent scrolling beyond bottom
+      const maxScroll = Math.max(0, scrollHeight - height);
+      if (box.childBase > maxScroll) {
+        box.childBase = maxScroll;
+        box.screen.render();
+      }
+    };
+
+    box.on('scroll', handleScroll);
+    return () => {
+      box.off('scroll', handleScroll);
+    };
+  }, [entry, searchTerm]);
+
   const highlightText = (text: string): string => {
     if (!searchTerm || searchTerm.length === 0) return text;
 
